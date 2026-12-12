@@ -13,7 +13,7 @@ return function(State, Remotes, Shared, LP, Manager, Priority)
     task.spawn(function()
         while State._alive and task.wait(State.GunDelay or 3) do
             if not State.AutoGunBuy then continue end
-            if Priority.preferGun() or math.random() < 0.5 then Manager.try("Gun", function()
+            Manager.try("Gun", function()
                 local money = LP:GetAttribute("Money") or 0
                 local owned = GunShop.owned and GunShop.owned(LP) or {}
                 local bestId, bestOrder = nil, -1

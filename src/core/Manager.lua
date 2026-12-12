@@ -1,21 +1,16 @@
--- Simple action lock so teleports don't overlap
-local Manager = {
-    busy = false,
-    owner = nil,
-}
+local Manager = { busy = false, owner = nil, since = 0 }
 
 function Manager.try(name, fn)
-    if Manager.busy then return false end
+    if Manager.busy and (os.clock() - Manager.since) < 8 then
+        return false
+    end
     Manager.busy = true
     Manager.owner = name
+    Manager.since = os.clock()
     local ok, err = pcall(fn)
     Manager.busy = false
     Manager.owner = nil
     return ok, err
-end
-
-function Manager.isFree()
-    return not Manager.busy
 end
 
 return Manager
