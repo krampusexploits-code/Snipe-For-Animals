@@ -4,17 +4,19 @@ return function(State, Remotes, Shared, LP, Manager, Priority)
     local ScopeReach = require(Shared:WaitForChild("ScopeReach"))
     local Eggs = require(Shared:WaitForChild("Eggs"))
     local CS = game:GetService("CollectionService")
+    local lastShot = 0
+
+    local function onLine()
+        return LP:GetAttribute("OnScopeLine") == true
+    end
 
     local function standOnLine()
-        if LP:GetAttribute("OnScopeLine") then return end
-        local zones = CS:GetTagged("ScopeZone")
-        local zone = zones[1]
+        if onLine() then return end
+        local zone = CS:GetTagged("ScopeZone")[1]
         local char = LP.Character
         if zone and char and char:FindFirstChild("HumanoidRootPart") then
-            -- stand slightly above the zone part
-            local pos = zone.Position + Vector3.new(0, zone.Size.Y / 2 + 3, 0)
-            char.HumanoidRootPart.CFrame = CFrame.new(pos)
-            task.wait(0.5)
+            char.HumanoidRootPart.CFrame = CFrame.new(zone.Position + Vector3.new(0, zone.Size.Y/2 + 2, 0))
+            task.wait(0.6)
         end
     end
 
@@ -55,16 +57,19 @@ return function(State, Remotes, Shared, LP, Manager, Priority)
     end
 
     task.spawn(function()
-        while State._alive and task.wait(math.max(State.ShootDelay or 1.8, 1.5)) do
+        while State._alive and task.wait(0.5) do
             if not State.AutoShoot then continue end
+            if os.clock() - lastShot < (State.ShootDelay or 1.8) then continue end
+            -- don't fight train if it's actively preferred and we just trained
             Manager.try("Shoot", function()
                 standOnLine()
+                if not onLine() then return end
                 local target = bestTarget()
                 if target then
                     local pos = target:GetPivot().Position
-                    local id = target:GetAttribute("HerdId")
                     if ShotFx then ShotFx:FireServer(pos) end
-                    HerdShoot:FireServer(id, false)
+                    HerdShoot:FireServer(target:GetAttribute("HerdId"), false)
+                    lastShot = os.clock()
                 end
             end)
         end
