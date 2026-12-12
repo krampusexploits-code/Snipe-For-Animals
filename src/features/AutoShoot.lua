@@ -57,7 +57,6 @@ return function(State, Remotes, Shared, LP, Manager, Priority)
     task.spawn(function()
         while State._alive and task.wait(math.max(State.ShootDelay or 1.8, 1.5)) do
             if not State.AutoShoot then continue end
-            if Priority.shouldTrain() and State.AutoTrain then continue end
             Manager.try("Shoot", function()
                 standOnLine()
                 local target = bestTarget()

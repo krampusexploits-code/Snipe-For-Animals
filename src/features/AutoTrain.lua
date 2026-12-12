@@ -20,8 +20,7 @@ return function(State, Remotes, Shared, LP, Manager, Priority)
     task.spawn(function()
         while State._alive and task.wait(State.TrainDelay or 2) do
             if not State.AutoTrain then continue end
-            if not Priority.shouldTrain() then continue end
-            Manager.try("Train", function()
+            if Priority.preferTrain() or math.random() < 0.4 then Manager.try("Train", function()
                 standAtStation()
                 AfkBoost:FireServer()
             end)

@@ -16,8 +16,7 @@ return function(State, Remotes, Shared, LP, Manager, Priority)
     task.spawn(function()
         while State._alive and task.wait(State.UpgradeDelay or 1.5) do
             if not State.AutoAfkUpgrade then continue end
-            if not Priority.shouldBuyAfk() then continue end
-            Manager.try("AfkUp", function()
+            if Priority.preferAfk() or math.random() < 0.5 then Manager.try("AfkUp", function()
                 local money = LP:GetAttribute("Money") or 0
                 local lvl = (LP:GetAttribute("AfkTargetLevel") or 0) + 1
                 local nextLvl = AfkStation.Levels and AfkStation.Levels[lvl]
