@@ -1,32 +1,20 @@
--- Auto shoot with full ShotFx + HerdShoot sequence and brief scope
+-- Auto shoot: stand on ScopeZone line, then ShotFx + HerdShoot
 return function(State, Remotes, Shared, LP)
     local HerdShoot = Remotes:WaitForChild("HerdShoot")
     local ShotFx = Remotes:FindFirstChild("ShotFx")
     local ScopeReach = require(Shared:WaitForChild("ScopeReach"))
     local Eggs = require(Shared:WaitForChild("Eggs"))
-    local Client = LP:WaitForChild("PlayerScripts"):WaitForChild("Client")
-    local Scope
-    pcall(function()
-        Scope = require(Client:WaitForChild("Scope"))
-    end)
-    local GunVisuals = require(Shared:WaitForChild("GunVisuals"))
-    local Zone = GunVisuals.Scope and GunVisuals.Scope.Zone
+    local CS = game:GetService("CollectionService")
 
-    local function enterBrief()
-        if not Scope or not Scope.enter or not Scope.exit then return end
-        if Scope.isActive and Scope.isActive() then return end
-        pcall(function()
-            Scope.enter({
-                yaw = 0,
-                pitch = math.rad((Zone and Zone.PitchDegrees) or -10),
-                introDelay = 0.01,
-            })
-        end)
-        task.delay(0.6, function()
-            pcall(function()
-                if Scope.isActive and Scope.isActive() then Scope.exit() end
-            end)
-        end)
+    local function standOnLine()
+        if LP:GetAttribute("OnScopeLine") then return end
+        local zones = CS:GetTagged("ScopeZone")
+        local zone = zones[1]
+        local char = LP.Character
+        if zone and char and char:FindFirstChild("HumanoidRootPart") then
+            char.HumanoidRootPart.CFrame = CFrame.new(zone.Position + Vector3.new(0, 3, 0))
+            task.wait(0.4)
+        end
     end
 
     local function isAllowed(name)
@@ -66,19 +54,13 @@ return function(State, Remotes, Shared, LP)
     end
 
     task.spawn(function()
-        while State._alive and task.wait(math.max(State.ShootDelay or 1.5, 1.0)) do
+        while State._alive and task.wait(math.max(State.ShootDelay or 1.5, 1.2)) do
             if not State.AutoShoot then continue end
-            enterBrief()
+            standOnLine()
             local target = bestTarget()
             if target then
                 local pos = target:GetPivot().Position
                 local id = target:GetAttribute("HerdId")
-                -- aim camera
-                pcall(function()
-                    if workspace.CurrentCamera then
-                        workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, pos)
-                    end
-                end)
                 if ShotFx then
                     pcall(function() ShotFx:FireServer(pos) end)
                 end
