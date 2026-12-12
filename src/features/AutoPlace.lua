@@ -27,7 +27,7 @@ return function(State, Remotes, Shared, LP)
     end
 
     task.spawn(function()
-        while task.wait(State.PlaceDelay or 2) do
+        while State._alive and task.wait(State.PlaceDelay or 2) do
             if not State.AutoPlace or not Inventory then continue end
             local state = Inventory.state
             if not state or not state.Pets then continue end

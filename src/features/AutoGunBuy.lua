@@ -6,7 +6,7 @@ return function(State, Remotes, Shared, LP)
         return LP:GetAttribute("Money") or 0
     end
     task.spawn(function()
-        while task.wait(State.GunDelay) do
+        while State._alive and task.wait(State.GunDelay) do
             if not State.AutoGunBuy then continue end
             local bestId, bestPrice = nil, math.huge
             for _, g in ipairs(GunShop.Guns or {}) do

@@ -1,4 +1,4 @@
-return {
+local State = {
     AutoBoost = false,
     AutoAfkUpgrade = false,
     AutoFarmUpgrade = false,
@@ -15,4 +15,16 @@ return {
     BuyMode = "Best Affordable",
     ListMode = "Whitelist",
     AnimalList = {},
+    _alive = true,
 }
+function State.unload()
+    State._alive = false
+    State.AutoBoost = false
+    State.AutoAfkUpgrade = false
+    State.AutoFarmUpgrade = false
+    State.AutoGunBuy = false
+    State.AutoShoot = false
+    State.AutoPlace = false
+    print("[SnipeAFK] unloaded")
+end
+return State

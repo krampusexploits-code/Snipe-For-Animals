@@ -34,3 +34,4 @@ load("features/SkipCutscene.lua")(State)
 load("features/AutoPlace.lua")(State, Remotes, Shared, LP)
 
 print("Snipe AFK loaded — open with RightShift")
+getgenv().SnipeAFKUnload = function() State.unload() end

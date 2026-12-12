@@ -6,7 +6,7 @@ return function(State, Remotes, Shared, LP)
         return LP:GetAttribute("Money") or 0
     end
     task.spawn(function()
-        while task.wait(State.UpgradeDelay) do
+        while State._alive and task.wait(State.UpgradeDelay) do
             if State.AutoFarmUpgrade then
                 local plot = Farm.plotOf(LP.UserId)
                 if plot then

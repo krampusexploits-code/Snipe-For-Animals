@@ -9,7 +9,7 @@ return function(State, Remotes, Shared, LP)
         return LP:GetAttribute("AfkTargetLevel") or 1
     end
     task.spawn(function()
-        while task.wait(State.UpgradeDelay) do
+        while State._alive and task.wait(State.UpgradeDelay) do
             if State.AutoAfkUpgrade and currentLevel() < State.TargetAfk then
                 local nextLvl = AfkStation.Levels[currentLevel() + 1]
                 if nextLvl and money() >= (nextLvl.Price or math.huge) then

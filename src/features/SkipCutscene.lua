@@ -9,7 +9,7 @@ return function(State)
     if not ShotCutscene then return end
 
     task.spawn(function()
-        while task.wait(0.1) do
+        while State._alive and task.wait(0.1) do
             if State.SkipCutscene and ShotCutscene.isPlaying and ShotCutscene.isPlaying() then
                 pcall(function()
                     ShotCutscene.cancel()
