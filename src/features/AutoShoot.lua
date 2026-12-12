@@ -1,3 +1,4 @@
+-- Auto shoot highest stage reachable animal, re-evaluates every shot
 return function(State, Remotes, Shared, LP)
     local HerdShoot = Remotes:WaitForChild("HerdShoot")
     local ScopeReach = require(Shared:WaitForChild("ScopeReach"))
@@ -26,15 +27,16 @@ return function(State, Remotes, Shared, LP)
                 local name = model.Name
                 if Eggs.isAnimal and not Eggs.isAnimal(name) then continue end
                 local stage = (Eggs.stageOf and Eggs.stageOf(name)) or 1
+                if stage > maxStage then continue end
                 local pos = model:GetPivot().Position
                 local can = true
                 if ScopeReach.canShoot then
                     can = ScopeReach.canShoot(LP, pos.Z)
                 end
-                if stage <= maxStage and can and isAllowed(name) then
+                if can and isAllowed(name) then
                     local tier = (Eggs.tierOf and Eggs.tierOf(name)) or "Common"
                     local rank = (Eggs.TierRank and Eggs.TierRank[tier]) or 0
-                    local score = stage * 1000 + rank
+                    local score = stage * 10000 + rank
                     if score > bestScore then
                         bestScore = score
                         best = model
@@ -46,7 +48,7 @@ return function(State, Remotes, Shared, LP)
     end
 
     task.spawn(function()
-        while State._alive and task.wait(State.ShootDelay or 0.4) do
+        while State._alive and task.wait(math.max(State.ShootDelay or 1.2, 0.8)) do
             if not State.AutoShoot then continue end
             local target = bestTarget()
             if target then
