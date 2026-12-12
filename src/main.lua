@@ -19,14 +19,17 @@ local LP = Players.LocalPlayer
 local Remotes = RS:WaitForChild("Remotes")
 local Shared = RS:WaitForChild("Shared")
 local AfkStation = require(Shared:WaitForChild("AfkStation"))
+local Eggs = require(Shared:WaitForChild("Eggs"))
 
 local State = load("core/State.lua")
 if not State then return end
 
-load("ui/Window.lua")(State, AfkStation)
+load("ui/Window.lua")(State, AfkStation, Eggs)
 load("features/AutoBoost.lua")(State, Remotes)
 load("features/AutoAfkUpgrade.lua")(State, Remotes, Shared, LP)
 load("features/AutoFarmUpgrade.lua")(State, Remotes, Shared, LP)
 load("features/AutoGunBuy.lua")(State, Remotes, Shared, LP)
+load("features/AutoShoot.lua")(State, Remotes, Shared, LP)
+load("features/SkipCutscene.lua")(State)
 
-print("Snipe AFK loaded")
+print("Snipe full AFK loaded")
