@@ -5,16 +5,19 @@ local State = {
     AutoGunBuy = false,
     AutoShoot = false,
     AutoPlace = false,
+    AutoTrain = false,
     SkipCutscene = true,
     BoostDelay = 0.15,
     UpgradeDelay = 1,
-    GunDelay = 2,
-    ShootDelay = 1.2,
-    PlaceDelay = 2,
+    GunDelay = 3,
+    ShootDelay = 1.5,
+    PlaceDelay = 3,
+    TrainDelay = 2,
     TargetAfk = 1,
-    BuyMode = "Best Affordable",
+    BuyMode = "Best",
     ListMode = "Whitelist",
-    AnimalList = {},
+    RarityList = {},
+    Priority = "Auto",
     _alive = true,
 }
 function State.unload()
@@ -25,6 +28,7 @@ function State.unload()
     State.AutoGunBuy = false
     State.AutoShoot = false
     State.AutoPlace = false
+    State.AutoTrain = false
     print("[SnipeAFK] unloaded")
 end
 return State

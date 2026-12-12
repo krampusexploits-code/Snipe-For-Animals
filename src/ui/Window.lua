@@ -44,6 +44,7 @@ return function(State, AfkStation, Eggs)
     Guns:AddSlider("GunDelay", { Text = "Gun Buy Delay", Default = 2, Min = 0.5, Max = 10, Rounding = 1, Callback = function(v) State.GunDelay = v end })
 
     Shoot:AddToggle("AutoShoot", { Text = "Auto Shoot Best", Default = false, Callback = function(v) State.AutoShoot = v end })
+    Shoot:AddToggle("AutoTrain", { Text = "Auto Range Train", Default = false, Callback = function(v) State.AutoTrain = v end })
     Shoot:AddToggle("SkipCutscene", { Text = "Skip Cutscenes", Default = true, Callback = function(v) State.SkipCutscene = v end })
     Shoot:AddSlider("ShootDelay", { Text = "Shoot Delay", Default = 0.4, Min = 0.1, Max = 2, Rounding = 2, Callback = function(v) State.ShootDelay = v end })
     Shoot:AddToggle("AutoPlace", { Text = "Auto Place Best", Default = false, Callback = function(v) State.AutoPlace = v end })
@@ -56,12 +57,13 @@ return function(State, AfkStation, Eggs)
         Callback = function(v) State.ListMode = v end,
     })
 
+    Filter:AddDropdown("Priority", { Text = "Priority", Values = {"Auto", "Hunt", "Train"}, Default = "Auto", Callback = function(v) State.Priority = v end })
     Filter:AddDropdown("AnimalFilter", {
-        Text = "Rarities / Animals",
+        Text = "Rarities",
         Values = rarities,
         Multi = true,
         Default = {},
-        Callback = function(v) State.AnimalList = v or {} end,
+        Callback = function(v) State.RarityList = v or {} end,
     })
 
     ThemeManager:SetLibrary(Library)

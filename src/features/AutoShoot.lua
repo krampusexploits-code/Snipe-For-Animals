@@ -1,5 +1,4 @@
--- Auto shoot: stand on ScopeZone line, then ShotFx + HerdShoot
-return function(State, Remotes, Shared, LP)
+return function(State, Remotes, Shared, LP, Manager)
     local HerdShoot = Remotes:WaitForChild("HerdShoot")
     local ShotFx = Remotes:FindFirstChild("ShotFx")
     local ScopeReach = require(Shared:WaitForChild("ScopeReach"))
@@ -8,8 +7,7 @@ return function(State, Remotes, Shared, LP)
 
     local function standOnLine()
         if LP:GetAttribute("OnScopeLine") then return end
-        local zones = CS:GetTagged("ScopeZone")
-        local zone = zones[1]
+        local zone = CS:GetTagged("ScopeZone")[1]
         local char = LP.Character
         if zone and char and char:FindFirstChild("HumanoidRootPart") then
             char.HumanoidRootPart.CFrame = CFrame.new(zone.Position + Vector3.new(0, 3, 0))
@@ -19,9 +17,9 @@ return function(State, Remotes, Shared, LP)
 
     local function isAllowed(name)
         local tier = Eggs.tierOf and Eggs.tierOf(name) or "Common"
-        local list = State.AnimalList or {}
+        local list = State.RarityList or {}
         local mode = State.ListMode or "Whitelist"
-        local inList = table.find(list, name) or table.find(list, tier)
+        local inList = table.find(list, tier)
         if mode == "Blacklist" then return not inList end
         return #list == 0 or inList
     end
@@ -56,18 +54,17 @@ return function(State, Remotes, Shared, LP)
     task.spawn(function()
         while State._alive and task.wait(math.max(State.ShootDelay or 1.5, 1.2)) do
             if not State.AutoShoot then continue end
-            standOnLine()
-            local target = bestTarget()
-            if target then
-                local pos = target:GetPivot().Position
-                local id = target:GetAttribute("HerdId")
-                if ShotFx then
-                    pcall(function() ShotFx:FireServer(pos) end)
-                end
-                pcall(function()
+            if State.Priority == "Train" and State.AutoTrain then continue end
+            Manager.try("Shoot", function()
+                standOnLine()
+                local target = bestTarget()
+                if target then
+                    local pos = target:GetPivot().Position
+                    local id = target:GetAttribute("HerdId")
+                    if ShotFx then ShotFx:FireServer(pos) end
                     HerdShoot:FireServer(id, false)
-                end)
-            end
+                end
+            end)
         end
     end)
 end
