@@ -31,5 +31,6 @@ load("features/AutoFarmUpgrade.lua")(State, Remotes, Shared, LP)
 load("features/AutoGunBuy.lua")(State, Remotes, Shared, LP)
 load("features/AutoShoot.lua")(State, Remotes, Shared, LP)
 load("features/SkipCutscene.lua")(State)
+load("features/AutoPlace.lua")(State, Remotes, Shared, LP)
 
 print("Snipe AFK loaded — open with RightShift")

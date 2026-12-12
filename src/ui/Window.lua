@@ -46,6 +46,8 @@ return function(State, AfkStation, Eggs)
     Shoot:AddToggle("AutoShoot", { Text = "Auto Shoot Best", Default = false, Callback = function(v) State.AutoShoot = v end })
     Shoot:AddToggle("SkipCutscene", { Text = "Skip Cutscenes", Default = true, Callback = function(v) State.SkipCutscene = v end })
     Shoot:AddSlider("ShootDelay", { Text = "Shoot Delay", Default = 0.4, Min = 0.1, Max = 2, Rounding = 2, Callback = function(v) State.ShootDelay = v end })
+    Shoot:AddToggle("AutoPlace", { Text = "Auto Place Best", Default = false, Callback = function(v) State.AutoPlace = v end })
+    Shoot:AddSlider("PlaceDelay", { Text = "Place Delay", Default = 2, Min = 0.5, Max = 10, Rounding = 1, Callback = function(v) State.PlaceDelay = v end })
 
     Filter:AddDropdown("ListMode", {
         Text = "Filter Mode",
