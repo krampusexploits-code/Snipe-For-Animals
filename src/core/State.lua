@@ -10,7 +10,7 @@ local State = {
     BoostDelay = 0.15,
     UpgradeDelay = 1,
     GunDelay = 3,
-    ShootDelay = 1.5,
+    ShootDelay = 1.8,
     PlaceDelay = 3,
     TrainDelay = 2,
     TargetAfk = 1,
@@ -18,6 +18,10 @@ local State = {
     ListMode = "Whitelist",
     RarityList = {},
     Priority = "Auto",
+    WebhookUrl = "",
+    WebhookRare = false,
+    WebhookStats = false,
+    WebhookInterval = 900,
     _alive = true,
 }
 function State.unload()

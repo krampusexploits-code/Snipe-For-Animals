@@ -7,11 +7,14 @@ return function(State, Remotes, Shared, LP, Manager)
 
     local function standOnLine()
         if LP:GetAttribute("OnScopeLine") then return end
-        local zone = CS:GetTagged("ScopeZone")[1]
+        local zones = CS:GetTagged("ScopeZone")
+        local zone = zones[1]
         local char = LP.Character
         if zone and char and char:FindFirstChild("HumanoidRootPart") then
-            char.HumanoidRootPart.CFrame = CFrame.new(zone.Position + Vector3.new(0, 3, 0))
-            task.wait(0.4)
+            -- stand slightly above the zone part
+            local pos = zone.Position + Vector3.new(0, zone.Size.Y / 2 + 3, 0)
+            char.HumanoidRootPart.CFrame = CFrame.new(pos)
+            task.wait(0.5)
         end
     end
 
@@ -52,7 +55,7 @@ return function(State, Remotes, Shared, LP, Manager)
     end
 
     task.spawn(function()
-        while State._alive and task.wait(math.max(State.ShootDelay or 1.5, 1.2)) do
+        while State._alive and task.wait(math.max(State.ShootDelay or 1.8, 1.5)) do
             if not State.AutoShoot then continue end
             if State.Priority == "Train" and State.AutoTrain then continue end
             Manager.try("Shoot", function()
