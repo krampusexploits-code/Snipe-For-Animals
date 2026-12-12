@@ -1,4 +1,4 @@
--- Auto shoot best reachable animal; forces scope if needed
+-- Auto shoot best reachable; enters scope only briefly, exits after
 return function(State, Remotes, Shared, LP)
     local HerdShoot = Remotes:WaitForChild("HerdShoot")
     local ScopeReach = require(Shared:WaitForChild("ScopeReach"))
@@ -11,15 +11,22 @@ return function(State, Remotes, Shared, LP)
     local GunVisuals = require(Shared:WaitForChild("GunVisuals"))
     local Zone = GunVisuals.Scope and GunVisuals.Scope.Zone
 
-    local function ensureScope()
-        if not Scope or not Scope.isActive then return end
-        if Scope.isActive() then return end
+    local function enterBrief()
+        if not Scope or not Scope.enter or not Scope.exit then return end
+        if Scope.isActive and Scope.isActive() then return end
         pcall(function()
             Scope.enter({
                 yaw = 0,
                 pitch = math.rad((Zone and Zone.PitchDegrees) or -10),
-                introDelay = 0.05,
+                introDelay = 0.01,
             })
+        end)
+        task.delay(0.4, function()
+            pcall(function()
+                if Scope.isActive and Scope.isActive() then
+                    Scope.exit()
+                end
+            end)
         end)
     end
 
@@ -60,9 +67,9 @@ return function(State, Remotes, Shared, LP)
     end
 
     task.spawn(function()
-        while State._alive and task.wait(math.max(State.ShootDelay or 1.2, 0.8)) do
+        while State._alive and task.wait(math.max(State.ShootDelay or 1.5, 1.0)) do
             if not State.AutoShoot then continue end
-            ensureScope()
+            enterBrief()
             local target = bestTarget()
             if target then
                 local id = target:GetAttribute("HerdId")
