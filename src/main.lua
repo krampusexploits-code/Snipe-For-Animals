@@ -32,4 +32,4 @@ load("features/AutoGunBuy.lua")(State, Remotes, Shared, LP)
 load("features/AutoShoot.lua")(State, Remotes, Shared, LP)
 load("features/SkipCutscene.lua")(State)
 
-print("Snipe full AFK loaded")
+print("Snipe AFK loaded — open with RightShift")

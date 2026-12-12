@@ -9,6 +9,7 @@ return function(State, AfkStation, Eggs)
         Title = "Snipe For Animals",
         Center = true,
         AutoShow = true,
+        MenuFadeTime = 0.2,
     })
 
     local Tabs = {
@@ -70,6 +71,6 @@ return function(State, AfkStation, Eggs)
     SaveManager:BuildConfigSection(Tabs.Settings)
     ThemeManager:ApplyToTab(Tabs.Settings)
 
-    Library:Notify("Full AFK ready", 3)
+    Library:Notify("UI ready — RightShift to toggle", 5)
     return Library
 end
