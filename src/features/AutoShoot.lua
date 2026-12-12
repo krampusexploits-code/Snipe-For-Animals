@@ -1,6 +1,7 @@
--- Auto shoot best reachable; enters scope only briefly, exits after
+-- Auto shoot with full ShotFx + HerdShoot sequence and brief scope
 return function(State, Remotes, Shared, LP)
     local HerdShoot = Remotes:WaitForChild("HerdShoot")
+    local ShotFx = Remotes:FindFirstChild("ShotFx")
     local ScopeReach = require(Shared:WaitForChild("ScopeReach"))
     local Eggs = require(Shared:WaitForChild("Eggs"))
     local Client = LP:WaitForChild("PlayerScripts"):WaitForChild("Client")
@@ -21,11 +22,9 @@ return function(State, Remotes, Shared, LP)
                 introDelay = 0.01,
             })
         end)
-        task.delay(0.4, function()
+        task.delay(0.6, function()
             pcall(function()
-                if Scope.isActive and Scope.isActive() then
-                    Scope.exit()
-                end
+                if Scope.isActive and Scope.isActive() then Scope.exit() end
             end)
         end)
     end
@@ -72,7 +71,17 @@ return function(State, Remotes, Shared, LP)
             enterBrief()
             local target = bestTarget()
             if target then
+                local pos = target:GetPivot().Position
                 local id = target:GetAttribute("HerdId")
+                -- aim camera
+                pcall(function()
+                    if workspace.CurrentCamera then
+                        workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, pos)
+                    end
+                end)
+                if ShotFx then
+                    pcall(function() ShotFx:FireServer(pos) end)
+                end
                 pcall(function()
                     HerdShoot:FireServer(id, false)
                 end)
