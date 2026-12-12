@@ -1,12 +1,27 @@
--- Auto shoot highest stage reachable animal, re-evaluates every shot
+-- Auto shoot best reachable animal; forces scope if needed
 return function(State, Remotes, Shared, LP)
     local HerdShoot = Remotes:WaitForChild("HerdShoot")
     local ScopeReach = require(Shared:WaitForChild("ScopeReach"))
     local Eggs = require(Shared:WaitForChild("Eggs"))
-    local LuckySnipeSwitch
+    local Client = LP:WaitForChild("PlayerScripts"):WaitForChild("Client")
+    local Scope
     pcall(function()
-        LuckySnipeSwitch = require(LP.PlayerScripts.Client:WaitForChild("LuckySnipeSwitch"))
+        Scope = require(Client:WaitForChild("Scope"))
     end)
+    local GunVisuals = require(Shared:WaitForChild("GunVisuals"))
+    local Zone = GunVisuals.Scope and GunVisuals.Scope.Zone
+
+    local function ensureScope()
+        if not Scope or not Scope.isActive then return end
+        if Scope.isActive() then return end
+        pcall(function()
+            Scope.enter({
+                yaw = 0,
+                pitch = math.rad((Zone and Zone.PitchDegrees) or -10),
+                introDelay = 0.05,
+            })
+        end)
+    end
 
     local function isAllowed(name)
         local tier = Eggs.tierOf and Eggs.tierOf(name) or "Common"
@@ -28,11 +43,8 @@ return function(State, Remotes, Shared, LP)
                 if Eggs.isAnimal and not Eggs.isAnimal(name) then continue end
                 local stage = (Eggs.stageOf and Eggs.stageOf(name)) or 1
                 if stage > maxStage then continue end
-                local pos = model:GetPivot().Position
-                local can = true
-                if ScopeReach.canShoot then
-                    can = ScopeReach.canShoot(LP, pos.Z)
-                end
+                local z = model:GetPivot().Position.Z
+                local can = ScopeReach.canShoot and ScopeReach.canShoot(LP, z) or false
                 if can and isAllowed(name) then
                     local tier = (Eggs.tierOf and Eggs.tierOf(name)) or "Common"
                     local rank = (Eggs.TierRank and Eggs.TierRank[tier]) or 0
@@ -50,15 +62,12 @@ return function(State, Remotes, Shared, LP)
     task.spawn(function()
         while State._alive and task.wait(math.max(State.ShootDelay or 1.2, 0.8)) do
             if not State.AutoShoot then continue end
+            ensureScope()
             local target = bestTarget()
             if target then
                 local id = target:GetAttribute("HerdId")
-                local lucky = false
                 pcall(function()
-                    lucky = LuckySnipeSwitch and LuckySnipeSwitch.isOn and LuckySnipeSwitch.isOn() or false
-                end)
-                pcall(function()
-                    HerdShoot:FireServer(id, lucky)
+                    HerdShoot:FireServer(id, false)
                 end)
             end
         end
