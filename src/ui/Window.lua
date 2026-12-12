@@ -58,6 +58,7 @@ return function(State, AfkStation, Eggs)
     })
 
     Filter:AddDropdown("Priority", { Text = "Priority", Values = {"Auto", "Hunt", "Train"}, Default = "Auto", Callback = function(v) State.Priority = v end })
+    Filter:AddDropdown("BuyPriority", { Text = "Buy Priority", Values = {"Auto", "Gun", "Afk", "Farm"}, Default = "Auto", Callback = function(v) State.BuyPriority = v end })
     Filter:AddDropdown("AnimalFilter", {
         Text = "Rarities",
         Values = rarities,

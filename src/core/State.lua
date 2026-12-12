@@ -18,6 +18,7 @@ local State = {
     ListMode = "Whitelist",
     RarityList = {},
     Priority = "Auto",
+    BuyPriority = "Auto",
     WebhookUrl = "",
     WebhookRare = false,
     WebhookStats = false,

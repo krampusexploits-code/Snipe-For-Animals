@@ -26,7 +26,7 @@ if not State or not Manager then return end
 
 load("ui/Window.lua")(State, AfkStation, Eggs)
 load("features/AutoBoost.lua")(State, Remotes)
-load("features/AutoAfkUpgrade.lua")(State, Remotes, Shared, LP)
+load("features/AutoAfkUpgrade.lua")(State, Remotes, Shared, LP, Manager)
 load("features/AutoFarmUpgrade.lua")(State, Remotes, Shared, LP)
 load("features/AutoGunBuy.lua")(State, Remotes, Shared, LP, Manager)
 load("features/AutoShoot.lua")(State, Remotes, Shared, LP, Manager)

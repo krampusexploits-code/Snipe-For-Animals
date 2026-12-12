@@ -32,7 +32,10 @@ return function(State, Remotes, Shared, LP, Manager)
                 pcall(function()
                     edge = ScopeReach.edge(ScopeReach.zoomOf(LP)) or 0
                 end)
-                should = edge < 500
+                local farm = LP:GetAttribute("FarmLevel") or 1
+                local afk = LP:GetAttribute("AfkTargetLevel") or 0
+                local thresh = 300 + farm * 150 + afk * 40
+                should = edge < thresh
             elseif State.Priority == "Hunt" then
                 should = false
             end
