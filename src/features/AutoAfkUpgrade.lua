@@ -1,4 +1,4 @@
-return function(State, Remotes, Shared, LP, Manager)
+return function(State, Remotes, Shared, LP, Manager, Priority)
     local AfkUpgrade = Remotes:WaitForChild("AfkUpgrade")
     local AfkStation = require(Shared:WaitForChild("AfkStation"))
 
@@ -16,7 +16,7 @@ return function(State, Remotes, Shared, LP, Manager)
     task.spawn(function()
         while State._alive and task.wait(State.UpgradeDelay or 1.5) do
             if not State.AutoAfkUpgrade then continue end
-            if State.BuyPriority == "Gun" and State.AutoGunBuy then continue end
+            if not Priority.shouldBuyAfk() then continue end
             Manager.try("AfkUp", function()
                 local money = LP:GetAttribute("Money") or 0
                 local lvl = (LP:GetAttribute("AfkTargetLevel") or 0) + 1

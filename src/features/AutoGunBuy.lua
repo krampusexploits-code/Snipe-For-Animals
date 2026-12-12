@@ -1,4 +1,4 @@
-return function(State, Remotes, Shared, LP, Manager)
+return function(State, Remotes, Shared, LP, Manager, Priority)
     local GunShopBuy = Remotes:WaitForChild("GunShopBuy")
     local GunShopEquip = Remotes:FindFirstChild("GunShopEquip")
     local GunShop = require(Shared:WaitForChild("GunShop"))
@@ -13,7 +13,7 @@ return function(State, Remotes, Shared, LP, Manager)
     task.spawn(function()
         while State._alive and task.wait(State.GunDelay or 3) do
             if not State.AutoGunBuy then continue end
-            if State.Priority == "Train" and State.AutoTrain then continue end
+            if not Priority.shouldBuyGun() then continue end
             Manager.try("Gun", function()
                 local money = LP:GetAttribute("Money") or 0
                 local owned = GunShop.owned and GunShop.owned(LP) or {}

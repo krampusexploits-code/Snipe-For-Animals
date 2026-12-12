@@ -1,4 +1,4 @@
-return function(State, Remotes, Shared, LP, Manager)
+return function(State, Remotes, Shared, LP, Manager, Priority)
     local HerdShoot = Remotes:WaitForChild("HerdShoot")
     local ShotFx = Remotes:FindFirstChild("ShotFx")
     local ScopeReach = require(Shared:WaitForChild("ScopeReach"))
@@ -57,7 +57,7 @@ return function(State, Remotes, Shared, LP, Manager)
     task.spawn(function()
         while State._alive and task.wait(math.max(State.ShootDelay or 1.8, 1.5)) do
             if not State.AutoShoot then continue end
-            if State.Priority == "Train" and State.AutoTrain then continue end
+            if Priority.shouldTrain() and State.AutoTrain then continue end
             Manager.try("Shoot", function()
                 standOnLine()
                 local target = bestTarget()
